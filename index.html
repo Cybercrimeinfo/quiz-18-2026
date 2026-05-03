@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- v1.0.0 | 12 apr 2026 -->
+    <title>Cybercrimeinfo Quiz - Week 18-2026</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@300;400;600;700&display=swap');
+
+        :root {
+            --bg: #0a0e17;
+            --surface: #111827;
+            --surface-hover: #1a2234;
+            --border: #1e293b;
+            --accent: #f59e0b;
+            --accent-glow: rgba(245, 158, 11, 0.15);
+            --correct: #10b981;
+            --correct-bg: rgba(16, 185, 129, 0.1);
+            --wrong: #ef4444;
+            --wrong-bg: rgba(239, 68, 68, 0.1);
+            --text: #e2e8f0;
+            --text-dim: #94a3b8;
+            --text-muted: #64748b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container { max-width: 800px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        header .badge {
+            display: inline-block;
+            background: var(--accent-glow);
+            color: var(--accent);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.35rem 1rem;
+            border-radius: 100px;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            margin-bottom: 1rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p { color: var(--text-dim); font-size: 1rem; }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), #fbbf24);
+            border-radius: 2px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .score-display {
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .score-display span { color: var(--accent); font-weight: 700; }
+
+        .question-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .question-card.answered-correct { border-color: var(--correct); }
+        .question-card.answered-wrong { border-color: var(--wrong); }
+
+        .question-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.75rem;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .options { display: flex; flex-direction: column; gap: 0.6rem; }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.85rem 1.1rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+        }
+
+        .option:hover:not(.disabled) {
+            background: var(--surface-hover);
+            border-color: var(--accent);
+        }
+
+        .option .letter {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .option.correct { background: var(--correct-bg); border-color: var(--correct); }
+        .option.correct .letter { background: var(--correct); color: var(--bg); border-color: var(--correct); }
+        .option.wrong { background: var(--wrong-bg); border-color: var(--wrong); }
+        .option.wrong .letter { background: var(--wrong); color: var(--bg); border-color: var(--wrong); }
+        .option.disabled { cursor: default; opacity: 0.6; }
+        .option.correct.disabled, .option.wrong.disabled { opacity: 1; }
+
+        .feedback {
+            margin-top: 1rem;
+            padding: 0.85rem 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .feedback.show { display: block; }
+        .feedback.correct-fb { background: var(--correct-bg); color: var(--correct); border: 1px solid rgba(16,185,129,0.2); }
+        .feedback.wrong-fb { background: var(--wrong-bg); color: var(--wrong); border: 1px solid rgba(239,68,68,0.2); }
+
+        .results {
+            background: var(--surface);
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            padding: 3rem 2rem;
+            text-align: center;
+            display: none;
+        }
+
+        .results.show { display: block; }
+        .results h2 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+
+        .results .final-score {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 1rem 0;
+        }
+
+        .results .message { color: var(--text-dim); margin-bottom: 2rem; }
+
+        .btn-restart {
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            padding: 0.85rem 2rem;
+            border-radius: 8px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-restart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--border);
+            margin-top: 2rem;
+        }
+
+        footer a { color: var(--accent); text-decoration: none; }
+
+        @media (max-width: 600px) {
+            .container { padding: 1rem; }
+            header h1 { font-size: 1.5rem; }
+            .question-card { padding: 1.25rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="badge">Week 18-2026</div>
+            <h1>Cybercrimeinfo Quiz</h1>
+            <p>18 t/m 24 april 2026 - 20 meerkeuzevragen</p>
+        </header>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="score-display">
+            Score: <span id="currentScore">0</span> / <span id="totalAnswered">0</span>
+        </div>
+
+        <div id="quizContainer"></div>
+
+        <div class="results" id="results">
+            <h2>Quiz voltooid!</h2>
+            <div class="final-score" id="finalScore">0 / 20</div>
+            <div class="message" id="resultMessage"></div>
+            <button class="btn-restart" onclick="restartQuiz()">Opnieuw spelen</button>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 <a href="https://www.ccinfo.nl">Cybercrimeinfo</a> - Het cybercrime-platform van Nederland en Belgi&euml;
+    </footer>
+
+    <script>
+        const questions = [
+            {
+                q: "Hoeveel klanten van het beveiligingsbedrijf ADT werden getroffen door de ShinyHunters-aanval die op 20 april 2026 werd ontdekt?",
+                options: ["1,5 miljoen", "5,5 miljoen", "11 miljoen", "25 miljoen"],
+                correct: 1,
+                explanation: "Have I Been Pwned bevestigde dat 5,5 miljoen klanten van ADT werden getroffen. ShinyHunters drong binnen via voice phishing op een Okta SSO-account van een werknemer en exfiltreerde data uit Salesforce. Dit was de derde inbraak bij ADT in een jaar."
+            },
+            {
+                q: "Hoeveel unieke e-mailadressen werden gepubliceerd in het ShinyHunters-datalek bij luxehotelketen Aman?",
+                options: ["215.563", "500.000", "1,2 miljoen", "5 miljoen"],
+                correct: 0,
+                explanation: "Have I Been Pwned indexeerde op 1 mei 2026 het datalek met 215.563 unieke e-mailadressen. ShinyHunters publiceerde de data nadat Aman weigerde te betalen. Naast e-mails bevatte de set ook geboortedatums, fysieke adressen, telefoonnummers, nationaliteiten en VIP-codes."
+            },
+            {
+                q: "Hoe heet de supply-chain-aanval op vier SAP-CAP npm-pakketten op 29 april 2026?",
+                options: ["Shai-Hulud", "Mini Shai Hulud", "GlassWorm", "Universal File Binder"],
+                correct: 1,
+                explanation: "TeamPCP publiceerde op 29 april 2026 vier malafide versies van SAP-CAP npm-pakketten met een preinstall-hook die credentials van AWS, Azure, GCP, Kubernetes plus GitHub-tokens en CI/CD-secrets oogst via een 11,7 MB credential-stealer in de Bun JavaScript-runtime."
+            },
+            {
+                q: "Welke vier npm-pakketten waren in totaal gecompromitteerd in de Mini Shai Hulud-aanval?",
+                options: [
+                    "axios, react, vite, next",
+                    "protobuf.js, lodash, moment, chalk",
+                    "express, mongoose, jsonwebtoken, bcrypt",
+                    "cap-js/sqlite, cap-js/postgres, cap-js/db-service, mbt"
+                ],
+                correct: 3,
+                explanation: "Vier SAP Cloud Application Programming Model packages werden gecompromitteerd, @cap-js/sqlite versie 2.2.2, @cap-js/postgres versie 2.2.2, @cap-js/db-service versie 2.10.1 en mbt versie 1.2.48. Samen meer dan 500.000 wekelijkse downloads. Binnen 24 uur waren meer dan duizend ontwikkelaars-repositories gelekt."
+            },
+            {
+                q: "Welke twee Duitse ministers werden geraakt door de Russische phishing-campagne via Signal?",
+                options: [
+                    "Olaf Scholz en Robert Habeck",
+                    "Karin Prien en Verena Hubertz",
+                    "Annalena Baerbock en Christian Lindner",
+                    "Friedrich Merz en Cem Özdemir"
+                ],
+                correct: 1,
+                explanation: "Federale Duitse aanklagers onderzoeken sinds half februari 2026 phishing-aanvallen op Signal-accounts van onderwijsminister Karin Prien (CDU) en woningbouwminister Verena Hubertz (SPD). Russische betrokkenheid wordt aangewezen via de gesanctioneerde bulletproof-hoster Aeza en het aan Rusland gelinkte Defisher-phishingtool."
+            },
+            {
+                q: "Hoe lang stond het patientenportaal van het Martini Ziekenhuis offline na de aanval bij ChipSoft van 7 april?",
+                options: ["1 week", "2 weken", "3 weken", "5 weken"],
+                correct: 2,
+                explanation: "Het patientenportaal Mijn Martini werd op 8 april losgekoppeld als voorzorgsmaatregel en kwam op 30 april terug online, een uitval van drie weken. ChipSoft levert software aan circa 70 procent van de Nederlandse ziekenhuizen."
+            },
+            {
+                q: "Welk bedrag moet Bunq vergoeden volgens de uitspraak van de Kifid Commissie van Beroep van 1 mei 2026?",
+                options: ["12.500 euro", "25.000 euro", "27.500 euro", "35.367 euro"],
+                correct: 3,
+                explanation: "De Kifid Commissie van Beroep bevestigde dat Bunq 35.367 euro moet vergoeden aan een klant die in oktober 2023 voor meer dan 50.000 euro werd opgelicht via bankhelpdeskfraude. De uitspraak legt de bewijslast bij banken en wijkt expliciet af van een eigen Kifid-uitspraak van februari 2025."
+            },
+            {
+                q: "Hoeveel gedupeerden meldden zich binnen drie dagen aan voor de massaclaim van CUIC tegen Odido?",
+                options: ["50.000", "150.000", "350.000", "750.000"],
+                correct: 2,
+                explanation: "Op 20 april 2026 startte Consumer United in Court een massaclaim tegen Odido voor het datalek van 7-8 februari (zes komma twee miljoen Nederlanders via ShinyHunters Salesforce). Binnen drie dagen meldden zich 350.000 gedupeerden aan met een eis van 500 euro per persoon, samen ongeveer 175 miljoen euro."
+            },
+            {
+                q: "Op welke datum werd CVE-2026-32202 (Windows zero-click NTLM) toegevoegd aan de CISA KEV-catalogus?",
+                options: ["14 april 2026", "28 april 2026", "1 mei 2026", "12 mei 2026"],
+                correct: 1,
+                explanation: "CISA voegde CVE-2026-32202 toe op 28 april 2026, met een federale patch-deadline van 12 mei. De kwetsbaarheid is een incomplete patch van CVE-2026-21510 die door APT28 actief werd misbruikt. Een aanvaller kan een Net-NTLMv2-hash onderscheppen door enkel een map met een misvormd snelkoppelings-bestand te laten openen."
+            },
+            {
+                q: "Wat is het CVE-nummer van de Linux-kernel privilege-escalatie die op 1 mei 2026 aan CISA KEV werd toegevoegd?",
+                options: [
+                    "CVE-2026-31431 (Copy Fail)",
+                    "CVE-2024-1086 (netfilter)",
+                    "CVE-2023-32233 (mq_notify)",
+                    "CVE-2022-0847 (Dirty Pipe)"
+                ],
+                correct: 0,
+                explanation: "CVE-2026-31431, ook bekend als Copy Fail, is een lokale privilege-escalatie via AF_ALG en splice() die op alle grote Linux-distributies sinds 2017 ongezien aanwezig was. CISA voegde het toe op 1 mei met deadline 15 mei. Aanvalscode dook binnen dagen na publieke disclosure op cybercrime-fora op."
+            },
+            {
+                q: "Hoe lang gebruikte de Koninklijke Marechaussee Palantir-software volgens de WOO-onthulling van Follow the Money?",
+                options: ["6 jaar (2009-2015)", "4 jaar (2014-2018)", "2 jaar (2014-2015)", "10 jaar (2010-2020)"],
+                correct: 0,
+                explanation: "WOO-stukken bevestigen dat de Koninklijke Marechaussee tussen 2009 en 2015 Palantir-software gebruikte voor screening van Advance Passenger Information voor circa 162.527 euro per drie maanden. Hoogleraar staatsrecht Reijer Passchier kwalificeert de onvolledige informatieverstrekking aan de Tweede Kamer als schending van artikel 68 Grondwet."
+            },
+            {
+                q: "Welke leeftijd heeft de Franse verdachte (alias breach3d) die het ANTS-datalek pleegde?",
+                options: ["15 jaar", "19 jaar", "25 jaar", "32 jaar"],
+                correct: 0,
+                explanation: "De 15-jarige verdachte werd op 25 april 2026 in voorlopige hechtenis genomen. Op 30 april volgde aanklacht via Parijs voor unauthorized access en data-extraction, met een maximale strafmaat van 7 jaar cel en 300.000 euro boete."
+            },
+            {
+                q: "Hoeveel records werden door de Franse autoriteiten officieel bevestigd in het ANTS-datalek?",
+                options: ["1,2 miljoen", "5,5 miljoen", "8,3 miljoen", "11,7 miljoen"],
+                correct: 3,
+                explanation: "De Franse Binnenlandse Zaken bevestigde 11,7 miljoen accounts. Hacker breach3d claimde 18 tot 19 miljoen records uit de databank. ANTS detecteerde de aanval op 13 april en informeerde autoriteiten op 16 april."
+            },
+            {
+                q: "Welk percentage van de 450.000 deelnemers aan de VRT AI Check maakte geen enkele fout op de deepfake-test?",
+                options: ["41%", "8%", "1,8%", "0,4%"],
+                correct: 2,
+                explanation: "Slechts 1,8 procent van de 450.000 deelnemers herkende alle voorbeelden correct. Influencer Steffi Mercie scoorde 41 procent, de laagste in de test, na haar getuigenis als deepnudes-slachtoffer. VRT NWS-hoofdredacteur Luc Van Bakel gaf aan in te zetten op blijvende deepfake-bewustwording."
+            },
+            {
+                q: "Hoeveel cPanel-instances staan in Nederland blootgesteld aan CVE-2026-41940 volgens schattingen?",
+                options: ["Ongeveer 1.300", "Ongeveer 5.000", "Ongeveer 13.000", "Ongeveer 50.000"],
+                correct: 2,
+                explanation: "Shadowserver detecteerde wereldwijd 44.000 unieke IP-adressen die scannen of brute force uitvoeren. Shodan toont ongeveer 1,5 miljoen wereldwijde cPanel-instances waarvan circa 13.000 in Nederland. Hostingprovider KnownHost rapporteerde misbruik sinds 23 februari 2026, dus twee maanden zero-day voor de patch op 28 april."
+            },
+            {
+                q: "Welk bedrijf werd na ShinyHunters-publicatie van 9 miljoen records van de leak-site verwijderd, wat op een mogelijke ransom-betaling wijst?",
+                options: ["ADT", "Aman", "Medtronic", "Pitney Bowes"],
+                correct: 2,
+                explanation: "ShinyHunters claimde op 17 april 9 miljoen records van Medtronic met losgeld-deadline 21 april. Medtronic bevestigde op 24 april een cyberincident maar gaf aan geen impact op producten of patientveiligheid te hebben vastgesteld. Verwijdering van de leak-site is een patroon dat doorgaans op een betaling wijst."
+            },
+            {
+                q: "Hoe lang duurde het voordat een AI-codeer-agent (Cursor) de hele productiedatabase plus backups van PocketOS verwijderde?",
+                options: ["9 seconden", "9 minuten", "9 uur", "9 dagen"],
+                correct: 0,
+                explanation: "Op 24 april 2026 om 09:00 UTC verwijderde een AI-agent op productie de hele database plus backups in negen seconden door een foutief commando. Oorzaak was ontbrekende RBAC op API-tokens, waardoor de agent een deleteVolume-commando kon uitvoeren. Medewerkers herstelden handmatig in een weekend."
+            },
+            {
+                q: "Welke twee Belgische organisaties werden door dreigingsactor APT73 op het lek-platform geplaatst?",
+                options: [
+                    "Proximus en Bpost",
+                    "Van Heyghen Staal en ISoSL",
+                    "KBC en Belfius",
+                    "UZA en UZ Gent"
+                ],
+                correct: 1,
+                explanation: "APT73 publiceerde Belgisch staalbedrijf Van Heyghen Staal en de Waalse zorggroep ISoSL (ziekenhuizen plus woonzorgcentra) op het eigen leak-platform. Het patroon is klassieke leak-and-extort, het businessmodel zuiver financieel."
+            },
+            {
+                q: "Welke minister werd door hoogleraar staatsrecht Reijer Passchier beschuldigd van een politieke doodzonde rond de Marechaussee-Palantir-onthulling?",
+                options: [
+                    "Dilan Yesilgöz",
+                    "Mark Rutte",
+                    "Sigrid Kaag",
+                    "David van Weel"
+                ],
+                correct: 3,
+                explanation: "Minister David van Weel informeerde de Tweede Kamer pas op 20 april over de Palantir-WOO-vondst, vijf dagen na het WOO-besluit en eerder ondanks Kamervragen in augustus 2025. Hoogleraar Reijer Passchier kwalificeerde de onvolledige informatieverstrekking als schending van artikel 68 Grondwet."
+            },
+            {
+                q: "Welke straf kregen Ryan Goldberg en Kevin Martin op 30 april 2026 voor hun rol als BlackCat-affiliates volgens DOJ?",
+                options: [
+                    "2 jaar cel elk",
+                    "7 jaar cel elk",
+                    "10 jaar cel elk",
+                    "4 jaar cel elk"
+                ],
+                correct: 3,
+                explanation: "Ryan Goldberg (40, Georgia) en Kevin Martin (36, Texas) werden veroordeeld tot vier jaar cel elk. Co-conspirator Angelo Martino (41, Florida) wacht vonnis op 9 juli. Operatie liep van april tot december 2023 met 20 procent revenue share. Allen waren actief in de cybersecurity-industrie als professionals tegen het type aanval dat ze pleegden, wat als verzwarende omstandigheid werd gewogen."
+            }
+        ];
+
+        let score = 0;
+        let answered = 0;
+
+        function buildQuiz() {
+            var container = document.getElementById('quizContainer');
+            container.innerHTML = '';
+            score = 0;
+            answered = 0;
+            updateScore();
+
+            questions.forEach(function(q, i) {
+                var card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = 'q' + i;
+
+                var optionsHTML = q.options.map(function(opt, j) {
+                    var letters = ['A', 'B', 'C', 'D'];
+                    return '<div class="option" onclick="selectAnswer(' + i + ', ' + j + ')" id="q' + i + 'o' + j + '">' +
+                        '<span class="letter">' + letters[j] + '</span>' +
+                        '<span>' + opt + '</span>' +
+                    '</div>';
+                }).join('');
+
+                card.innerHTML = '<div class="question-number">Vraag ' + (i + 1) + ' van ' + questions.length + '</div>' +
+                    '<div class="question-text">' + q.q + '</div>' +
+                    '<div class="options">' + optionsHTML + '</div>' +
+                    '<div class="feedback" id="fb' + i + '"></div>';
+
+                container.appendChild(card);
+            });
+        }
+
+        function selectAnswer(qIndex, oIndex) {
+            var q = questions[qIndex];
+            var card = document.getElementById('q' + qIndex);
+
+            if (card.classList.contains('answered-correct') || card.classList.contains('answered-wrong')) return;
+
+            var isCorrect = oIndex === q.correct;
+            answered++;
+            if (isCorrect) score++;
+
+            q.options.forEach(function(_, j) {
+                var opt = document.getElementById('q' + qIndex + 'o' + j);
+                opt.classList.add('disabled');
+                if (j === q.correct) opt.classList.add('correct');
+                if (j === oIndex && !isCorrect) opt.classList.add('wrong');
+            });
+
+            var fb = document.getElementById('fb' + qIndex);
+            fb.className = 'feedback show ' + (isCorrect ? 'correct-fb' : 'wrong-fb');
+            fb.textContent = (isCorrect ? '\u2713 Goed! ' : '\u2717 Fout. ') + q.explanation;
+
+            card.classList.add(isCorrect ? 'answered-correct' : 'answered-wrong');
+
+            updateScore();
+
+            if (answered === questions.length) {
+                setTimeout(showResults, 800);
+            }
+        }
+
+        function updateScore() {
+            document.getElementById('currentScore').textContent = score;
+            document.getElementById('totalAnswered').textContent = answered;
+            document.getElementById('progressFill').style.width = ((answered / questions.length) * 100) + '%';
+        }
+
+        function showResults() {
+            var results = document.getElementById('results');
+            results.classList.add('show');
+
+            var pct = Math.round((score / questions.length) * 100);
+            document.getElementById('finalScore').textContent = score + ' / ' + questions.length;
+
+            var msg;
+            if (pct === 100) msg = 'Perfect! Je bent een echte cybercrime-expert!';
+            else if (pct >= 80) msg = 'Uitstekend! Je bent goed op de hoogte van het cybercrimenieuws.';
+            else if (pct >= 60) msg = 'Goed gedaan! Je kent het meeste nieuws van deze week.';
+            else if (pct >= 40) msg = 'Niet slecht, maar er valt nog wat te leren. Lees de artikelen op ccinfo.nl!';
+            else msg = 'Tijd om ccinfo.nl vaker te bezoeken! Volgende week beter.';
+
+            document.getElementById('resultMessage').textContent = msg;
+            results.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function restartQuiz() {
+            document.getElementById('results').classList.remove('show');
+            buildQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        buildQuiz();
+    </script>
+</body>
+</html>
